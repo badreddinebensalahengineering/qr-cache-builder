@@ -1,0 +1,19 @@
+{
+  "groups": [
+    {
+      "answers": {
+        "fr": "Oui. Avec une prolongation d'un an, le baccalauréat en génie aéronautique offre un double diplôme : une licence de pilote commercial de l'AESA (licence de pilote de transport aérien pour avions, ATPL-A) avec une qualification de monomoteur, multimoteur et instrument, plus une qualification d",
+        "en": "Yes. With a one-year extension, the Bachelor in Aeronautical Engineering offers a dual degree: an EASA Commercial Pilot License (Airline Transport Pilot License for Aeroplanes, ATPL-A) with Single, Multi Engine and Instrument ratings, plus a Flight Operations Officer qualification."
+      },
+      "questions": {
+        "fr": [
+          "Peut-on obtenir un certificat de qualification de pilote en complément de mes cours en génie aéronautique ?",
+          "Quel est l'avenir de l'obtention d'une licence de pilote pour un étudiant du programme de génie aéronautique ?"
+        ],
+        "en": [
+          "Can I get a pilot license through the Aeronautical Engineering program?"
+        ]
+      }
+    }
+  ]
+}
