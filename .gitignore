@@ -2,3 +2,5 @@
 __pycache__/
 *.pyc
 .groq_key
+DEPLOIEMENT.md
+qa_data.json

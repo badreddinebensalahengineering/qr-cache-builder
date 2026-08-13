@@ -308,6 +308,7 @@ def save():
     answers = payload.get("answers") or {}
     questions = payload.get("questions") or {}
     group_index = payload.get("group_index")
+    edit_mode = bool(payload.get("edit_mode"))
 
     answers = {lang: a.strip() for lang, a in answers.items() if a and a.strip()}
     questions = {
@@ -333,20 +334,33 @@ def save():
 
     if group_index is not None and 0 <= group_index < len(data["groups"]):
         existing = data["groups"][group_index]
-        existing.setdefault("answers", {})
-        existing.setdefault("questions", {})
-        for lang, qs in questions.items():
-            existing["questions"].setdefault(lang, [])
-            for q in qs:
-                if q not in existing["questions"][lang]:
-                    existing["questions"][lang].append(q)
-        for lang, a in answers.items():
-            existing["answers"][lang] = a
-        for lang in existing["questions"]:
-            if lang not in existing["answers"]:
-                return jsonify({
-                    "error": f"Une reponse en '{lang}' est requise pour ce groupe."
-                }), 400
+
+        if edit_mode:
+            # Edition complete : le formulaire envoie l'etat final voulu du
+            # groupe (questions retirees par l'utilisateur ne reviennent pas).
+            for lang in questions:
+                if lang not in answers:
+                    return jsonify({
+                        "error": f"Une reponse en '{lang}' est requise pour ce groupe."
+                    }), 400
+            existing["answers"] = answers
+            existing["questions"] = questions
+        else:
+            # Fusion ('Regrouper ici') : on ajoute seulement, jamais de suppression.
+            existing.setdefault("answers", {})
+            existing.setdefault("questions", {})
+            for lang, qs in questions.items():
+                existing["questions"].setdefault(lang, [])
+                for q in qs:
+                    if q not in existing["questions"][lang]:
+                        existing["questions"][lang].append(q)
+            for lang, a in answers.items():
+                existing["answers"][lang] = a
+            for lang in existing["questions"]:
+                if lang not in existing["answers"]:
+                    return jsonify({
+                        "error": f"Une reponse en '{lang}' est requise pour ce groupe."
+                    }), 400
     else:
         for lang in questions:
             if lang not in answers:

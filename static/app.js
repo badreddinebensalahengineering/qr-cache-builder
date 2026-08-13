@@ -22,6 +22,7 @@ const LANG_NAMES = { fr: "français", en: "anglais" };
 
 let selected = { fr: [], en: [] };
 let selectedGroupIndex = null;
+let isEditMode = false;
 let debounceTimer = null;
 let currentSrcLang = null;
 let currentTgtLang = null;
@@ -62,6 +63,7 @@ function addSelected(lang, text) {
 
 function lockToGroup(groupIndex, answers) {
   selectedGroupIndex = groupIndex;
+  isEditMode = false;
   answerFr.value = answers.fr || "";
   answerEn.value = answers.en || "";
   lockedBanner.textContent = `Regroupé avec le groupe existant #${groupIndex} — les réponses ci-dessous viennent de ce groupe.`;
@@ -70,8 +72,25 @@ function lockToGroup(groupIndex, answers) {
 
 function unlockGroup() {
   selectedGroupIndex = null;
+  isEditMode = false;
   lockedBanner.classList.add("hidden");
   lockedBanner.textContent = "";
+}
+
+function editGroup(groupIndex, group) {
+  selectedGroupIndex = groupIndex;
+  isEditMode = true;
+  selected = {
+    fr: [...(group.questions?.fr || [])],
+    en: [...(group.questions?.en || [])],
+  };
+  renderSelected();
+  answerFr.value = group.answers?.fr || "";
+  answerEn.value = group.answers?.en || "";
+  lockedBanner.textContent = `Édition du groupe #${groupIndex} — retirez/ajoutez des questions puis enregistrez pour appliquer les changements.`;
+  lockedBanner.classList.remove("hidden");
+  setStatus(`Groupe #${groupIndex} chargé pour édition.`);
+  window.scrollTo({ top: 0, behavior: "smooth" });
 }
 
 async function fetchSuggestions(question, reformulate) {
@@ -265,6 +284,7 @@ saveBtn.addEventListener("click", async () => {
       answers,
       questions,
       group_index: selectedGroupIndex,
+      edit_mode: isEditMode,
     }),
   });
   const data = await res.json();
@@ -290,6 +310,8 @@ function resetForm() {
   suggestionsBox.classList.add("hidden");
 }
 
+const FULL_LANG_NAMES = { fr: "Français", en: "English" };
+
 function renderGroups(groups) {
   groupsListEl.innerHTML = "";
   if (!groups.length) {
@@ -299,14 +321,18 @@ function renderGroups(groups) {
   groups.forEach((group, idx) => {
     const card = document.createElement("div");
     card.className = "group-card";
+
     const header = document.createElement("div");
     header.className = "group-card-header";
-    const answerDiv = document.createElement("div");
-    answerDiv.className = "answer";
-    const answerLines = Object.entries(group.answers || {})
-      .map(([lang, a]) => `<span class="lang-tag">${lang}</span>${a}`)
-      .join("<br>");
-    answerDiv.innerHTML = answerLines;
+    const title = document.createElement("span");
+    title.className = "group-card-title";
+    title.textContent = `Groupe #${idx}`;
+    const btnGroup = document.createElement("div");
+    btnGroup.className = "group-card-actions";
+    const editBtn = document.createElement("button");
+    editBtn.textContent = "Éditer";
+    editBtn.className = "small";
+    editBtn.onclick = () => editGroup(idx, group);
     const delBtn = document.createElement("button");
     delBtn.textContent = "Supprimer";
     delBtn.className = "small danger";
@@ -315,17 +341,51 @@ function renderGroups(groups) {
       const data = await res.json();
       if (res.ok) renderGroups(data.groups);
     };
-    header.append(answerDiv, delBtn);
-    const ul = document.createElement("ul");
-    ul.className = "questions";
-    Object.entries(group.questions || {}).forEach(([lang, qs]) => {
-      qs.forEach((q) => {
-        const li = document.createElement("li");
-        li.innerHTML = `<span class="lang-tag">${lang}</span>${q}`;
-        ul.appendChild(li);
-      });
+    btnGroup.append(editBtn, delBtn);
+    header.append(title, btnGroup);
+    card.appendChild(header);
+
+    const body = document.createElement("div");
+    body.className = "group-card-langs";
+    const langs = new Set([
+      ...Object.keys(group.answers || {}),
+      ...Object.keys(group.questions || {}),
+    ]);
+    langs.forEach((lang) => {
+      const block = document.createElement("div");
+      block.className = "group-lang-block";
+
+      const langLabel = document.createElement("div");
+      langLabel.className = "group-lang-label";
+      langLabel.textContent = FULL_LANG_NAMES[lang] || lang;
+      block.appendChild(langLabel);
+
+      const answerP = document.createElement("p");
+      answerP.className = "group-answer-text";
+      answerP.textContent = (group.answers || {})[lang] || "(pas de réponse)";
+      block.appendChild(answerP);
+
+      const qs = (group.questions || {})[lang] || [];
+      if (qs.length) {
+        const qLabel = document.createElement("div");
+        qLabel.className = "group-questions-label";
+        qLabel.textContent = `${qs.length} question${qs.length > 1 ? "s" : ""} associée${qs.length > 1 ? "s" : ""}`;
+        block.appendChild(qLabel);
+
+        const ul = document.createElement("ul");
+        ul.className = "group-questions-list";
+        qs.forEach((q) => {
+          const li = document.createElement("li");
+          li.textContent = q;
+          ul.appendChild(li);
+        });
+        block.appendChild(ul);
+      }
+
+      body.appendChild(block);
     });
-    card.append(header, ul);
+    card.appendChild(body);
+
     groupsListEl.appendChild(card);
   });
 }

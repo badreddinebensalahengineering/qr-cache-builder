@@ -86,9 +86,38 @@ button.danger { background: #e0453f; }
   background: #eef1f5; border-radius: 6px; padding: 5px 8px; margin-bottom: 4px; font-size: 0.88rem;
 }
 .group-card {
-  border: 1px solid #e2e4e8; border-radius: 8px; padding: 10px 12px; margin-bottom: 10px;
+  border: 1px solid #e2e4e8; border-radius: 10px; padding: 14px 16px; margin-bottom: 14px;
+  background: #fdfdfe;
 }
-.group-card .answer { font-weight: 600; margin-bottom: 6px; }
-.group-card .questions { color: #555; font-size: 0.88rem; }
-.group-card .questions li { padding: 2px 0; }
-.group-card-header { display: flex; justify-content: space-between; align-items: flex-start; }
+.group-card-header {
+  display: flex; justify-content: space-between; align-items: center;
+  margin-bottom: 12px; padding-bottom: 10px; border-bottom: 1px solid #eceef1;
+}
+.group-card-title { font-weight: 700; font-size: 0.95rem; color: #1d1f23; }
+.group-card-actions { display: flex; gap: 6px; flex-shrink: 0; }
+
+.group-card-langs { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+@media (max-width: 640px) {
+  .group-card-langs { grid-template-columns: 1fr; }
+}
+.group-lang-block {
+  background: #f7f8fa; border-radius: 8px; padding: 10px 12px;
+}
+.group-lang-label {
+  display: inline-block; font-size: 0.7rem; font-weight: 700; text-transform: uppercase;
+  letter-spacing: 0.04em; color: #2f6fed; background: #e8eefd; padding: 2px 8px;
+  border-radius: 10px; margin-bottom: 8px;
+}
+.group-answer-text {
+  margin: 0 0 10px; font-size: 0.92rem; line-height: 1.5; color: #1d1f23;
+  background: #fff; border-left: 3px solid #2f6fed; padding: 8px 10px; border-radius: 0 6px 6px 0;
+}
+.group-questions-label {
+  font-size: 0.72rem; font-weight: 600; color: #777; text-transform: uppercase;
+  letter-spacing: 0.03em; margin-bottom: 4px;
+}
+.group-questions-list { display: flex; flex-direction: column; gap: 4px; }
+.group-questions-list li {
+  font-size: 0.85rem; color: #444; line-height: 1.4; padding: 4px 8px;
+  background: #fff; border-radius: 5px;
+}
